@@ -1,0 +1,647 @@
+{
+  "name": "AI-powered automated outreach with scheduling, Gemini, Gmail & Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "id": "7333fddf-f4a0-42c1-b5c2-171d5f52e8e9",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        1104,
+        672
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.website }}",
+        "responseFormat": "string",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "9ad90cee-d408-499f-85ff-64aa79e277fb",
+      "name": "HTTP Request: Get Website",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2160,
+        576
+      ],
+      "typeVersion": 2,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1LYaFs-SpNwbLfcyQx8BvAwhjDQw2KCk0rLhy2gAkjo0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LYaFs-SpNwbLfcyQx8BvAwhjDQw2KCk0rLhy2gAkjo0/edit?usp=drivesdk",
+          "cachedResultName": "Lead Lists"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 932253400,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LYaFs-SpNwbLfcyQx8BvAwhjDQw2KCk0rLhy2gAkjo0/edit#gid=932253400",
+          "cachedResultName": "Lead Lists"
+        },
+        "options": {}
+      },
+      "id": "48ff2089-8431-4d01-befa-28257e10492e",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1456,
+        672
+      ],
+      "typeVersion": 4.6
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1LYaFs-SpNwbLfcyQx8BvAwhjDQw2KCk0rLhy2gAkjo0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LYaFs-SpNwbLfcyQx8BvAwhjDQw2KCk0rLhy2gAkjo0/edit?usp=drivesdk",
+          "cachedResultName": "Lead Lists"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1xx5Zi4Of1SYZNGOC7DvZ6Uz-LBS6DK0zGhSe_1cHaSk/edit#gid=0",
+          "cachedResultName": "Sheet1"
+        },
+        "columns": {
+          "value": {
+            "id": "={{ $json.id }}",
+            "status": "INVALID_EMAIL"
+          },
+          "schema": [
+            {
+              "id": "id",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "id",
+              "defaultMatch": true,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first_name",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "first_name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_name",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "last_name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company_name",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "company_name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "email",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "website",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "website",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "status",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "readOnly": true,
+              "required": false,
+              "displayName": "row_number",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a0ec6aac-404b-49f6-990e-da5dcf43ae2e",
+      "name": "Update row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        2384,
+        816
+      ],
+      "typeVersion": 4.6
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Validate E-mail with regex').first().json.email }}",
+        "subject": "={{ $json.subject }}\n",
+        "emailType": "text",
+        "message": "={{ $json.greeting }}\n\n{{ $json.opening_line }}\n\n{{ $json.main_body }}\n\n{{ $json.ending }}",
+        "options": {}
+      },
+      "id": "53e4114f-d6d7-4c2d-8f51-d90a17627569",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        3312,
+        672
+      ],
+      "webhookId": "1ab4365c-b378-47c6-b172-f03af1bb8c9e",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "qeAJqzP8J6qRvDdq",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "id": "d385e620-e133-4b96-b4e5-f76f7a02671c",
+      "name": "Wait (We have rate limit)",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        2160,
+        816
+      ],
+      "webhookId": "8f13e65a-f13e-44c7-9d57-aec213dd8c19",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "dcefb450-5d91-4a3f-a54d-c99d54b7ccd3",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "position": [
+        2384,
+        1008
+      ],
+      "webhookId": "89faa88d-6558-4524-ba19-d01213098fde",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-1.5-flash",
+        "options": {}
+      },
+      "id": "a3854e94-9fae-423e-85fe-d088de445f30",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "position": [
+        2688,
+        880
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate a personalized initial cold outreach message for a potential B2B lead. Use the lead’s company website to identify what they do and craft a compelling opening line that shows genuine interest. Then follow with a brief message introducing our solution, highlighting how it aligns with their business goals, and ends with a soft CTA (call to action). The tone should be professional yet friendly, optimized for high response rates. Return the subject line, opening sentence, and main body in plain text. Make sure the mail is short under 120 words at max. Always ends you email with this \"Looking forward to hearing from you!\"\n\nUse these information:\nLeads:\nfirst_Name:{{ $('Validate E-mail with regex').item.json.first_name }}\ncoompany_bame:{{ $('Validate E-mail with regex').item.json.company_name }}\nwebsite_url: {{ $('Validate E-mail with regex').item.json.website }}\nwebsite_content: {{ $json.cleanedData }}\n\nOur Company:\ncompany_name: XYZ Inc,\nour_solution: We provide employee managament solution at scale.\n\n\nMust Follow Instrcutions:\nYou must always respond in the following JSON format or else i will be fired.\n\n{  \"subject\": \"...\", \n\"greeting\":\"...\" \n\"opening_line\": \"...\", \n\"main_body\": \"...\" \n\"ending\":\"...\"}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Act as Marketer with 25 years of experience."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "730b5d50-9160-4393-8ba7-44d6846ad6d4",
+      "name": "Outreach Prompt",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        2608,
+        656
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field 'cleanedData' with HTML removed from 'data'\nfor (const item of $input.all()) {\n  const html = item.json.data || '';\n  // Remove all HTML tags but keep text content\n  const cleaned = html.replace(/<[^>]*>/g, '').trim();\n  item.json.cleanedData = cleaned;\n}\n\n// Return all items with the new field added\nreturn $input.all();\n"
+      },
+      "id": "d0bb321c-7e59-4daf-8ba5-f4d0633396d6",
+      "name": "Clean Data",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2384,
+        512
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "844ae7ce-d7ad-4742-9e88-8a73ec5abd59",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              },
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "3eab20a8-365f-431f-a744-33a47388e0b0",
+      "name": "Validate E-mail with regex",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1936,
+        672
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText = $input.first().json.text || \"\";\n\ntry {\n  // Match JSON content between ```json and ```\n  const jsonMatch = rawText.match(/```json\\s*([\\s\\S]+?)\\s*```/i);\n\n  if (!jsonMatch || !jsonMatch[1]) {\n    throw new Error(\"No valid JSON block found in input.\");\n  }\n\n  const jsonString = jsonMatch[1].trim();\n\n  // Safely parse JSON\n  const parsedJson = JSON.parse(jsonString);\n\n  return [{ json: parsedJson }];\n} catch (error) {\n  return [{\n    json: {\n      error: \"Failed to parse JSON\",\n      details: error.message,\n    },\n  }];\n}\n"
+      },
+      "id": "e928071a-2a80-43d6-8c35-c9f580361bb4",
+      "name": "Parse Json",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2960,
+        656
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "content": "- Import the workflow into your n8n instance.\n- Connect your Google Sheets and Gmail accounts.\n- Set up your leads using the provided spreadsheet template.\n- Get your Gemini API key and add it to n8n credentials.\n- Adjust the Schedule Trigger to control when emails are sent.\n- Customize the email prompts for your outreach tone.\n- Set rate limits to comply with Gmail policies.\n- Enable the workflow to start automated outreach.\n- Track replies and update lead status in Google Sheets.\n",
+        "height": 500,
+        "width": 760
+      },
+      "id": "34b2951f-e2e8-494c-9bfb-41ee7bb04fe2",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2000,
+        -16
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "TRIGGER: Schedule\n\nRuns every 5 minutes to check for new leads to process. This is the starting point of the automated outreach workflow.",
+        "height": 180,
+        "width": 280,
+        "color": 2
+      },
+      "id": "3bb434d8-8c08-4508-93a7-2ae1c2debb01",
+      "name": "Trigger: Schedule",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "content": "STEP 1: Fetch Leads\n\nRetrieves all lead data from Google Sheets including:\n- First name, last name\n- Company name\n- Email address\n- Website URL\n- Current status",
+        "height": 200,
+        "width": 280,
+        "color": 3
+      },
+      "id": "4282d7ab-573e-43e1-b09d-57f1ec74282b",
+      "name": "Step 1: Fetch Leads",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1424,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "content": "STEP 2: Validate Email\n\nUses regex pattern to verify email format is valid:\n- Checks for proper email structure\n- Valid emails → Continue to website scraping\n- Invalid emails → Mark as INVALID_EMAIL",
+        "height": 220,
+        "width": 280,
+        "color": 3
+      },
+      "id": "26ad08a1-396b-4474-a9b4-5f33c37369fd",
+      "name": "Step 2: Validate Email",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1744,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "content": "STEP 3: Scrape Website\n\nFetches the lead's company website content:\n- Makes HTTP GET request\n- 10 second timeout\n- Continues on fail (handles unreachable sites)\n- Returns raw HTML data",
+        "height": 220,
+        "width": 280,
+        "color": 3
+      },
+      "id": "9e52fe7c-3326-4247-99dc-76a7f2c18c87",
+      "name": "Step 3: Scrape Website",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "content": "STEP 4: Clean HTML Data\n\nProcesses scraped website content:\n- Removes all HTML tags\n- Extracts plain text only\n- Trims whitespace\n- Prepares clean data for AI analysis",
+        "height": 220,
+        "width": 280,
+        "color": 3
+      },
+      "id": "061cfe2f-f881-44ad-9787-7b5ff01071a1",
+      "name": "Step 4: Clean HTML Data",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "content": "STEP 5: AI Email Generation\n\nGoogle Gemini creates personalized outreach:\n- Analyzes company website content\n- Crafts custom subject line\n- Writes personalized greeting & body\n- Keeps under 120 words\n- Returns structured JSON response",
+        "height": 240,
+        "width": 300,
+        "color": 3
+      },
+      "id": "451537a0-582b-414d-80f4-9097072f453c",
+      "name": "Step 5: AI Email Generation",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2576,
+        736
+      ]
+    },
+    {
+      "parameters": {
+        "content": "STEP 6: Parse AI Response\n\nExtracts email components from AI output:\n- Parses JSON from markdown code block\n- Extracts subject, greeting, opening_line, main_body, ending\n- Handles parsing errors gracefully",
+        "height": 220,
+        "width": 280,
+        "color": 3
+      },
+      "id": "79e00ad5-c682-4470-b10e-d554ebbf3451",
+      "name": "Step 6: Parse AI Response",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2880,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "content": "STEP 7: Send Email\n\nSends personalized email via Gmail:\n- Uses validated email address\n- Includes AI-generated subject & body\n- Combines all message parts\n- Tracks sent status",
+        "height": 200,
+        "width": 280,
+        "color": 3
+      },
+      "id": "227d4b0c-fe57-4db4-ae24-fcafd45ebdf4",
+      "name": "Step 7: Send Email",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3216,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "content": "INVALID EMAIL PATH\n\nHandles leads with invalid emails:\n- Waits 2 seconds (rate limiting)\n- Updates Google Sheet status to INVALID_EMAIL\n- Prevents sending to bad addresses",
+        "height": 200,
+        "width": 280,
+        "color": 5
+      },
+      "id": "b178cb0f-d4e9-4634-b51d-144bbe4e29bd",
+      "name": "Invalid Email Path",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2176,
+        816
+      ]
+    },
+    {
+      "parameters": {
+        "content": "CHAT TESTING TRIGGER\n\nAlternative entry point for testing:\n- Allows manual testing of AI email generation\n- Bypasses schedule and sheet lookup\n- Useful for prompt refinement",
+        "height": 200,
+        "width": 280,
+        "color": 4
+      },
+      "id": "e7d2d090-d037-4037-a436-d8a49810a818",
+      "name": "Chat Testing Trigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        1040
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Clean Data": {
+      "main": [
+        [
+          {
+            "node": "Outreach Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Json": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Outreach Prompt": {
+      "main": [
+        [
+          {
+            "node": "Parse Json",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Validate E-mail with regex",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Outreach Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request: Get Website": {
+      "main": [
+        [
+          {
+            "node": "Clean Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Outreach Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait (We have rate limit)": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate E-mail with regex": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request: Get Website",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait (We have rate limit)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Outreach Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "ff82d912-98ff-4b5b-addd-cdcc8c25a7c1",
+  "meta": {
+    "templateId": "5479",
+    "instanceId": "b6b0ee808a73ec5c587968060060fc7cb1bc97ad4cb1300fa8dcd301439eaf15"
+  },
+  "id": "NZKhryf8HloWRPw7-kHLI",
+  "tags": []
+}
